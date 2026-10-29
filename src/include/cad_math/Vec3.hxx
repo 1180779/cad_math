@@ -10,6 +10,7 @@
 #include <span>
 
 #include "VecBase.hxx"
+#include "Vec2.hxx"
 
 namespace cadm {
 template <typename T>
@@ -65,6 +66,14 @@ struct Vec<T, 3> : VecBase<T, 3, Vec<T, 3>> {
 
     constexpr static Vec unitZ() noexcept {
         return {T{0}, T{0}, T{1}};
+    }
+
+    [[nodiscard]] constexpr Vec<T, 2> xy() const {
+        return {x, y};
+    }
+
+    [[nodiscard]] constexpr Vec<T, 2> yz() const {
+        return {y, z};
     }
 
     [[nodiscard]] constexpr Vec cross(const Vec& other) const {
