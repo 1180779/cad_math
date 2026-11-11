@@ -45,13 +45,13 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         const T w2,
         const T w3
         ) {
-        columns[0] = Vec4(x0, x1, x2, x3);
-        columns[1] = Vec4(y0, y1, y2, y3);
-        columns[2] = Vec4(z0, z1, z2, z3);
-        columns[3] = Vec4(w0, w1, w2, w3);
+        columns[0] = Vec<T, 4>(x0, x1, x2, x3);
+        columns[1] = Vec<T, 4>(y0, y1, y2, y3);
+        columns[2] = Vec<T, 4>(z0, z1, z2, z3);
+        columns[3] = Vec<T, 4>(w0, w1, w2, w3);
     }
 
-    constexpr Mat(const Vec4& c0, const Vec4& c1, const Vec4& c2, const Vec4& c3) {
+    constexpr Mat(const Vec<T, 4>& c0, const Vec<T, 4>& c1, const Vec<T, 4>& c2, const Vec<T, 4>& c3) {
         columns[0] = c0;
         columns[1] = c1;
         columns[2] = c2;
@@ -60,10 +60,10 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
 
     constexpr static Mat identity() {
         return Mat{
-            Vec4::unitX(),
-            Vec4::unitY(),
-            Vec4::unitZ(),
-            Vec4::unitW()
+            Vec<T, 4>::unitX(),
+            Vec<T, 4>::unitY(),
+            Vec<T, 4>::unitZ(),
+            Vec<T, 4>::unitW()
         };
     }
 
@@ -71,16 +71,16 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
     // https://www.3dgep.com/understanding-the-view-matrix/
 
     /// @brief Look at matrix for Right-Handed coordinate system
-    constexpr static Mat lookAtRh(const Vec3& eye, const Vec3& target, const Vec3& up) {
-        const Vec3 zAxis = (eye - target).normalized(); // backward (away from target)
-        const Vec3 xAxis = up.cross(zAxis).normalized(); // right
-        const Vec3 yAxis = zAxis.cross(xAxis); // up
+    constexpr static Mat lookAtRh(const Vec<T, 3>& eye, const Vec<T, 3>& target, const Vec<T, 3>& up) {
+        const Vec<T, 3> zAxis = (eye - target).normalized(); // backward (away from target)
+        const Vec<T, 3> xAxis = up.cross(zAxis).normalized(); // right
+        const Vec<T, 3> yAxis = zAxis.cross(xAxis); // up
 
         return {
-            Vec4(xAxis.x, yAxis.x, zAxis.x, T{0}),
-            Vec4(xAxis.y, yAxis.y, zAxis.y, T{0}),
-            Vec4(xAxis.z, yAxis.z, zAxis.z, T{0}),
-            Vec4(-xAxis.dot(eye), -yAxis.dot(eye), -zAxis.dot(eye), 1.0),
+            Vec<T, 4>(xAxis.x, yAxis.x, zAxis.x, T{0}),
+            Vec<T, 4>(xAxis.y, yAxis.y, zAxis.y, T{0}),
+            Vec<T, 4>(xAxis.z, yAxis.z, zAxis.z, T{0}),
+            Vec<T, 4>(-xAxis.dot(eye), -yAxis.dot(eye), -zAxis.dot(eye), 1.0),
         };
     }
 
@@ -93,10 +93,10 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         const T far
         ) {
         return {
-            Vec4(static_cast<T>(T{2} / (right - left)), T{0}, T{0}, T{0}),
-            Vec4(T{0}, static_cast<T>(T{2} / (top - bottom)), T{0}, T{0}),
-            Vec4(T{0}, T{0}, static_cast<T>(T{-2} / (far - near)), T{0}),
-            Vec4(
+            Vec<T, 4>(static_cast<T>(T{2} / (right - left)), T{0}, T{0}, T{0}),
+            Vec<T, 4>(T{0}, static_cast<T>(T{2} / (top - bottom)), T{0}, T{0}),
+            Vec<T, 4>(T{0}, T{0}, static_cast<T>(T{-2} / (far - near)), T{0}),
+            Vec<T, 4>(
                 -(right + left) / (right - left),
                 -(top + bottom) / (top - bottom),
                 -(far + near) / (far - near),
@@ -114,10 +114,10 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
     static Mat perspective(const T aspect, const T fov, const T near, const T far) {
         const T ctg = std::cos(fov / T{2}) / std::sin(fov / T{2});
         return {
-            Vec4(ctg / aspect, T{0}, T{0}, T{0}),
-            Vec4(T{0}, ctg, T{0}, T{0}),
-            Vec4(T{0}, T{0}, -(far + near) / (far - near), T{-1}),
-            Vec4(T{0}, T{0}, T{-2} * far * near / (far - near), T{0}),
+            Vec<T, 4>(ctg / aspect, T{0}, T{0}, T{0}),
+            Vec<T, 4>(T{0}, ctg, T{0}, T{0}),
+            Vec<T, 4>(T{0}, T{0}, -(far + near) / (far - near), T{-1}),
+            Vec<T, 4>(T{0}, T{0}, T{-2} * far * near / (far - near), T{0}),
         };
     }
 
@@ -180,7 +180,7 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         };
     }
 
-    constexpr static Mat scale(const Vec3& s) {
+    constexpr static Mat scale(const Vec<T, 3>& s) {
         return scale(s.x, s.y, s.z);
     }
 
@@ -197,7 +197,7 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         };
     }
 
-    constexpr static Mat translation(const Vec3& t) {
+    constexpr static Mat translation(const Vec<T, 3>& t) {
         return translation(t.x, t.y, t.z);
     }
 
@@ -215,10 +215,10 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         const T s = std::sin(alpha);
 
         return {
-            Vec4::unitX(),
-            Vec4(T{0}, c, s, T{0}),
-            Vec4(T{0}, -s, c, T{0}),
-            Vec4::unitW()
+            Vec<T, 4>::unitX(),
+            Vec<T, 4>(T{0}, c, s, T{0}),
+            Vec<T, 4>(T{0}, -s, c, T{0}),
+            Vec<T, 4>::unitW()
         };
     }
 
@@ -227,10 +227,10 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         const T s = std::sin(alpha);
 
         return {
-            Vec4(c, T{0}, -s, T{0}),
-            Vec4::unitY(),
-            Vec4(s, T{0}, c, T{0}),
-            Vec4::unitW()
+            Vec<T, 4>(c, T{0}, -s, T{0}),
+            Vec<T, 4>::unitY(),
+            Vec<T, 4>(s, T{0}, c, T{0}),
+            Vec<T, 4>::unitW()
         };
     }
 
@@ -239,10 +239,10 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         const T s = std::sin(alpha);
 
         return {
-            Vec4(c, s, T{0}, T{0}),
-            Vec4(-s, c, T{0}, T{0}),
-            Vec4::unitZ(),
-            Vec4::unitW()
+            Vec<T, 4>(c, s, T{0}, T{0}),
+            Vec<T, 4>(-s, c, T{0}, T{0}),
+            Vec<T, 4>::unitZ(),
+            Vec<T, 4>::unitW()
         };
     }
 
@@ -269,27 +269,27 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
                 u.x * u.z * oneMinusCos - u.y * sin,
                 0
             },
-            Vec4{
+            Vec<T, 4>{
                 u.x * u.y * oneMinusCos - u.z * sin,
                 u.y * u.y * oneMinusCos + cos,
                 u.y * u.z * oneMinusCos + u.x * sin,
                 0
             },
-            Vec4{
+            Vec<T, 4>{
                 u.x * u.z * oneMinusCos + u.y * sin,
                 u.y * u.z * oneMinusCos - u.x * sin,
                 u.z * u.z * oneMinusCos + cos,
                 0
             },
-            Vec4{0, 0, 0, 1}
+            Vec<T, 4>{0, 0, 0, 1}
         };
     }
 
     [[nodiscard]] constexpr Mat<T, 3, 3> upperLeft3X3() const {
         return {
-            Vec3(this->col(0)[0], this->col(0)[1], this->col(0)[2]),
-            Vec3(this->col(1)[0], this->col(1)[1], this->col(1)[2]),
-            Vec3(this->col(2)[0], this->col(2)[1], this->col(2)[2]),
+            Vec<T, 3>(this->col(0)[0], this->col(0)[1], this->col(0)[2]),
+            Vec<T, 3>(this->col(1)[0], this->col(1)[1], this->col(1)[2]),
+            Vec<T, 3>(this->col(2)[0], this->col(2)[1], this->col(2)[2]),
         };
     }
 

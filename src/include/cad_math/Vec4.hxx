@@ -9,9 +9,7 @@
 #include <array>
 #include <span>
 
-#include "Vec2.hxx"
 #include "VecBase.hxx"
-#include "Vec3.hxx"
 
 namespace cadm {
 template <typename T>
@@ -67,14 +65,14 @@ struct Vec<T, 4> : VecBase<T, 4, Vec<T, 4>> {
           w(w) {
     }
 
-    constexpr Vec(const Vec3& v, const T w)
+    constexpr Vec(const Vec<T, 3>& v, const T w)
         : x(v.x),
           y(v.y),
           z(v.z),
           w(w) {
     }
 
-    constexpr Vec(const T x, const Vec3& v)
+    constexpr Vec(const T x, const Vec<T, 3>& v)
         : x(x),
           y(v.x),
           z(v.y),
@@ -89,7 +87,7 @@ struct Vec<T, 4> : VecBase<T, 4, Vec<T, 4>> {
         return data;
     }
 
-    [[nodiscard]] constexpr Vec3 xyz() const {
+    [[nodiscard]] constexpr Vec<T, 3> xyz() const {
         return {x, y, z};
     }
 

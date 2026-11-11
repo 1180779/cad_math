@@ -152,10 +152,10 @@ struct MatRowRef {
 };
 
 template <typename T, std::size_t R, std::size_t C,
-    typename RowType,
-    typename ColType,
-    template <typename, std::size_t, std::size_t> class MatrixT,
-    typename Derived>
+          typename RowType,
+          typename ColType,
+          template <typename, std::size_t, std::size_t> class MatrixT,
+          typename Derived>
 struct MatBase {
     using ValueType = T;
 
@@ -235,12 +235,63 @@ struct MatBase {
         return res;
     }
 
+    constexpr Derived operator*(const T v) const noexcept {
+        Derived copy = *static_cast<const Derived*>(this);
+        for (std::size_t j = 0; j < C; ++j) {
+            copy.col(j) *= v;
+        }
+        return copy;
+    }
+
+    constexpr Derived& operator*(const T v) noexcept {
+        for (std::size_t j = 0; j < C; ++j) {
+            this->col(j) *= v;
+        }
+        return static_cast<Derived&>(*this);
+    }
+
+    constexpr Derived& operator*=(const T v) noexcept {
+        return *this * v;
+    }
+
+    constexpr Derived operator/(const T v) const noexcept {
+        Derived copy = *static_cast<const Derived*>(this);
+        for (std::size_t j = 0; j < C; ++j) {
+            copy.col(j) /= v;
+        }
+        return copy;
+    }
+
+    constexpr Derived& operator/(const T v) noexcept {
+        for (std::size_t j = 0; j < C; ++j) {
+            this->col(j) /= v;
+        }
+        return static_cast<Derived&>(*this);
+    }
+
+    constexpr Derived& operator/=(const T v) noexcept {
+        return *this / v;
+    }
+
     constexpr void transpose() requires (R == C) {
         for (std::size_t i = 0; i < R; ++i) {
             for (std::size_t j = i + 1; j < C; ++j) {
                 std::swap((*this)(i, j), (*this)(j, i));
             }
         }
+    }
+
+    template <typename U>
+    explicit constexpr operator MatrixT<U, R, C>() const {
+        MatrixT<U, R, C> result{};
+
+        for (std::size_t row = 0; row < R; ++row) {
+            for (std::size_t col = 0; col < C; ++col) {
+                result(row, col) = static_cast<U>((*this)(row, col));
+            }
+        }
+
+        return result;
     }
 
     [[nodiscard]] constexpr auto transposed() const {

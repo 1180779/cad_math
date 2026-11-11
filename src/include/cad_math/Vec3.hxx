@@ -10,7 +10,6 @@
 #include <span>
 
 #include "VecBase.hxx"
-#include "Vec2.hxx"
 
 namespace cadm {
 template <typename T>

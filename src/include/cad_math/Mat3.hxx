@@ -16,7 +16,7 @@ template <typename T, std::size_t R, std::size_t C>
 struct Mat;
 
 template <typename T>
-struct Mat<T, 3, 3> : MatBase<T, 3, 3, Vec3, Vec3, Mat, Mat<T, 3, 3>> {
+struct Mat<T, 3, 3> : MatBase<T, 3, 3, Vec<T, 3>, Vec<T, 3>, Mat, Mat<T, 3, 3>> {
     union {
         T data[9]{};
         Vec<T, 3> columns[3];
@@ -38,13 +38,13 @@ struct Mat<T, 3, 3> : MatBase<T, 3, 3, Vec3, Vec3, Mat, Mat<T, 3, 3>> {
         const T z0,
         const T z1,
         const T z2
-        ) {
-        columns[0] = Vec3(x0, x1, x2);
-        columns[1] = Vec3(y0, y1, y2);
-        columns[2] = Vec3(z0, z1, z2);
+    ) {
+        columns[0] = Vec<T, 3>(x0, x1, x2);
+        columns[1] = Vec<T, 3>(y0, y1, y2);
+        columns[2] = Vec<T, 3>(z0, z1, z2);
     }
 
-    constexpr Mat(const Vec3& c0, const Vec3& c1, const Vec3& c2) {
+    constexpr Mat(const Vec<T, 3>& c0, const Vec<T, 3>& c1, const Vec<T, 3>& c2) {
         columns[0] = c0;
         columns[1] = c1;
         columns[2] = c2;
@@ -86,7 +86,7 @@ struct Mat<T, 3, 3> : MatBase<T, 3, 3, Vec3, Vec3, Mat, Mat<T, 3, 3>> {
         };
     }
 
-    constexpr static Mat translation(const Vec2& t) {
+    constexpr static Mat translation(const Vec<T, 2>& t) {
         return translation(t.x, t.y);
     }
 
@@ -138,7 +138,16 @@ struct Mat<T, 3, 3> : MatBase<T, 3, 3, Vec3, Vec3, Mat, Mat<T, 3, 3>> {
         };
     }
 
-    static Mat rotZyx(const Vec3& xyz) {
+    Mat<T, 4, 4> expanded() const noexcept {
+        return Mat<T, 4, 4>{
+            Vec<T, 4>{this->col(0), 0.0},
+            Vec<T, 4>{this->col(1), 0.0},
+            Vec<T, 4>{this->col(2), 0.0},
+            Vec<T, 4>{0.0, 0.0, 0.0, 1.0f}
+        };
+    }
+
+    static Mat rotZyx(const Vec<T, 3>& xyz) {
         return rotZ(xyz.z) * rotY(xyz.y) * rotX(xyz.x);
     }
 

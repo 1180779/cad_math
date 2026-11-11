@@ -16,6 +16,25 @@
 #include "Vec4.hxx"
 
 namespace cadm {
+
+template <typename T>
+class Quaternion;
+
+template <typename T>
+constexpr Vec<T, 3> rotateVec(
+    const Quaternion<T>& q,
+    const Vec<T, 3>& v
+) {
+    // const Quaternion qv{0, v};
+    // const Quaternion conj = q.conjugate();
+    // const Quaternion qRot = q * qv * conj;
+    // return qRot.vectorPart();
+    const T q0 = q.scalarPart();
+    const Vec<T, 3> qv = q.vectorPart();
+
+    return 2 * qv.dot(v) * qv + (q0 * q0 - qv.lengthSquared()) * v + 2 * q0 * qv.cross(v);
+}
+
 template <typename T>
 class Quaternion final {
     union {
@@ -27,37 +46,44 @@ class Quaternion final {
     };
 
 public:
-    explicit Quaternion() {
+    Quaternion() {
         this->e0 = T{1};
         this->e1 = T{0};
         this->e2 = T{0};
         this->e3 = T{0};
     }
 
-    explicit Quaternion(std::span<T, 4> d) {
+    Quaternion(std::span<T, 4> d) {
         std::copy(d.begin(), d.end(), data);
     }
 
-    explicit Quaternion(T e0, T e1, T e2, T e3) {
+    Quaternion(T e0, T e1, T e2, T e3) {
         this->e0 = e0;
         this->e1 = e1;
         this->e2 = e2;
         this->e3 = e3;
     }
 
-    explicit Quaternion(T e0, const Vec<T, 3>& n) {
+    Quaternion(T e0, const Vec<T, 3>& n) {
         this->e0 = e0;
         this->e1 = n[0];
         this->e2 = n[1];
         this->e3 = n[2];
     }
 
-    constexpr T scalarPart() noexcept {
-        return e0;
+    Quaternion(const Vec<T, 3>& n) {
+        this->e0 = 0;
+        this->e1 = n[0];
+        this->e2 = n[1];
+        this->e3 = n[2];
     }
 
-    constexpr Vec<T, 3> vectorPart() noexcept {
-        return {e1, e2, e3};
+    static Quaternion unit() {
+        return {T{1}, T{0}, T{0}, T{0}};
+    }
+
+    constexpr T scalarPart() const noexcept {
+        return e0;
     }
 
     constexpr Vec<T, 3> vectorPart() const noexcept {
@@ -95,17 +121,11 @@ public:
         return {e0, e1, e2, e3};
     }
 
-    // ===== quaternion-quaternion operators =====
-
-    friend constexpr Vec<T, 3> rotateVec(const Quaternion& q, const Vec<T, 3>& v) {
-        // const Quaternion qv{0, v};
-        // const Quaternion conj = q.conjugate();
-        // const Quaternion qRot = q * qv * conj;
-        // return qRot.vectorPart();
-        const T q0 = q.scalarPart();
-        const Vec<T, 3> qv = q.vectorPart();
-        return 2 * qv.dot(v) * qv + (q0 * q0 - qv.lengthSquared()) * v + 2 * q0 * qv.cross(v);
+    Vec<T, 3> rotateVec(const Vec<T, 3>& v) const {
+        return ::cadm::rotateVec(*this, v);
     }
+
+    // ===== quaternion-quaternion operators =====
 
     friend constexpr bool operator==(const Quaternion& lhs, const Quaternion& rhs) noexcept {
         for (int i = 0; i < 4; ++i) {
@@ -194,70 +214,70 @@ public:
 
     // ===== vector-scalar operators =====
 
-    constexpr Quaternion& operator+=(const cadf rhs) {
+    constexpr Quaternion& operator+=(const T rhs) {
         for (int i = 0; i < 4; ++i) {
             (*this)[i] += rhs;
         }
         return static_cast<Quaternion&>(*this);
     }
 
-    friend constexpr Quaternion operator+(Quaternion lhs, const cadf s) {
+    friend constexpr Quaternion operator+(Quaternion lhs, const T s) {
         lhs += s;
         return lhs;
     }
 
-    friend constexpr Quaternion operator+(const cadf lhs, Quaternion rhs) {
+    friend constexpr Quaternion operator+(const T lhs, Quaternion rhs) {
         return lhs + rhs;
     }
 
-    constexpr Quaternion& operator-=(const cadf rhs) {
+    constexpr Quaternion& operator-=(const T rhs) {
         for (int i = 0; i < 4; ++i) {
             (*this)[i] -= rhs;
         }
         return *this;
     }
 
-    friend constexpr Quaternion operator-(Quaternion lhs, const cadf s) {
+    friend constexpr Quaternion operator-(Quaternion lhs, const T s) {
         lhs -= s;
         return lhs;
     }
 
-    constexpr Quaternion& operator*=(const cadf rhs) {
+    constexpr Quaternion& operator*=(const T rhs) {
         for (int i = 0; i < 4; ++i) {
             (*this)[i] *= rhs;
         }
         return *this;
     }
 
-    friend constexpr Quaternion operator*(Quaternion lhs, const cadf s) {
+    friend constexpr Quaternion operator*(Quaternion lhs, const T s) {
         lhs *= s;
         return lhs;
     }
 
-    friend constexpr Quaternion operator*(const cadf lhs, const Quaternion rhs) {
+    friend constexpr Quaternion operator*(const T lhs, const Quaternion rhs) {
         return rhs * lhs;
     }
 
-    constexpr Quaternion& operator/=(const cadf rhs) {
+    constexpr Quaternion& operator/=(const T rhs) {
         for (int i = 0; i < 4; ++i) {
             (*this)[i] /= rhs;
         }
         return *this;
     }
 
-    friend constexpr Quaternion operator/(Quaternion lhs, const cadf s) {
+    friend constexpr Quaternion operator/(Quaternion lhs, const T s) {
         lhs /= s;
         return lhs;
     }
 
     // ===== common methods =====
 
-    /// @brief Normalizes in-place 
-    /// 
+    /// @brief Normalizes in-place
+    ///
     /// @pre Length must not be zero or near-zero
     void normalize() noexcept {
         const auto lengthSq = lengthSquared();
-        assert(lengthSq > gc_eps * gc_eps && "normalize() called on a zero or near-zero vector");
+        assert(lengthSq > gc_eps10 && "normalize() called on a zero or near-zero vector");
         if (std::abs(lengthSq - static_cast<T>(1)) < gc_eps) {
             return;
         }
@@ -313,7 +333,7 @@ public:
         const auto roll = std::atan2(sinr, cosr);
 
         const auto sinp = std::clamp(2 * (w * y - x * z), T{-1}, T{1});
-        const auto pitch = -std::numbers::pi_v<cadf> / 2
+        const auto pitch = -std::numbers::pi_v<T> / 2
                            + 2 * std::atan2(std::sqrt(1 + sinp), std::sqrt(1 - sinp));
 
         const auto siny = 2 * (w * z + x * y);
@@ -334,7 +354,7 @@ public:
             sr * cp * cy - cr * sp * sy,
             cr * sp * cy + sr * cp * sy,
             cr * cp * sy - sr * sp * cy
-            );
+        );
     }
 
     /// @brief Rotation matrix from a non-zero quaternion
