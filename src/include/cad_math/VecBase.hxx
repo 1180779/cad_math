@@ -41,7 +41,18 @@ struct VecBase {
     }
 
     // ===== vector-vector operators =====
-    
+
+    template <typename U>
+    explicit constexpr operator Vec<U, N>() const {
+        Vec<U, N> result{};
+
+        for (std::size_t i = 0; i < N; ++i) {
+            result[i] = static_cast<U>((*this)[i]);
+        }
+        return result;
+    }
+
+
     static constexpr Derived elementWiseMin(const Derived& lhs, const Derived& rhs) noexcept {
         Derived result{};
         for (int i = 0; i < N; ++i) {
@@ -49,11 +60,11 @@ struct VecBase {
         }
         return result;
     }
-    
+
     constexpr Derived elementWiseMin(const Derived& other) const noexcept {
         return elementWiseMin(static_cast<const Derived&>(*this), other);
     }
-    
+
     static constexpr Derived elementWiseMax(const Derived& lhs, const Derived& rhs) noexcept {
         Derived result{};
         for (int i = 0; i < N; ++i) {
@@ -61,7 +72,7 @@ struct VecBase {
         }
         return result;
     }
-    
+
     constexpr Derived elementWiseMax(const Derived& other) const noexcept {
         return elementWiseMax(static_cast<const Derived&>(*this), other);
     }
@@ -198,8 +209,8 @@ struct VecBase {
         return VecBase::lerp(static_cast<const Derived&>(*this), other, t);
     }
 
-    /// @brief Normalizes in-place 
-    /// 
+    /// @brief Normalizes in-place
+    ///
     /// @pre Length must not be zero or near-zero
     void normalize() noexcept {
         const auto lengthSq = lengthSquared();
