@@ -96,8 +96,6 @@ struct Vec<T, 3> : VecBase<T, 3, Vec<T, 3>> {
     };
 };
 
-using Vec3 = Vec<cadf, 3>;
-using Vec3I = Vec<int, 3>;
 }
 
 

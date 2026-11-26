@@ -150,7 +150,7 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
 
     /// @brief True if this is a perspective projection, not orthographic
     [[nodiscard]] bool isPerspective() const {
-        return std::abs(this->col(2)[3] + static_cast<T>(1)) < gc_eps;
+        return std::abs(this->col(2)[3] + static_cast<T>(1)) < precision::epsT<T>;
     }
 
     /// @brief Decomposes a frustum()/perspective() matrix back into its frustum edges
@@ -258,7 +258,7 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
     ///
     /// @pre @p u must be a unit vector
     static Mat rotAxis(const T phi, const Vec<T, 3>& u) {
-        assert(std::abs(u.lengthSquared() - T{1}) < gc_eps && "rotAxis: axis must be a unit vector");
+        assert(std::abs(u.lengthSquared() - T{1}) < precision::epsT<T> && "rotAxis: axis must be a unit vector");
         const auto sin = std::sin(phi);
         const auto cos = std::cos(phi);
         const auto oneMinusCos = 1 - cos;
@@ -430,7 +430,6 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
     }
 };
 
-using Mat4 = Mat<cadf, 4, 4>;
 }
 
 #endif // CAD_MATH_HEADER_SRC_INCLUDE_CAD_MATH_MAT4_HXX

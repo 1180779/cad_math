@@ -6,7 +6,7 @@
 #ifndef CAD_MATH_HEADER_SRC_INCLUDE_CAD_MATH_MAT3_HXX
 #define CAD_MATH_HEADER_SRC_INCLUDE_CAD_MATH_MAT3_HXX
 
-#include "Common.hxx"
+#include "Precision.hxx"
 #include "MatBase.hxx"
 #include "Vec2.hxx"
 #include "Vec3.hxx"
@@ -173,7 +173,6 @@ struct Mat<T, 3, 3> : MatBase<T, 3, 3, Vec<T, 3>, Vec<T, 3>, Mat, Mat<T, 3, 3>> 
     }
 };
 
-using Mat3 = Mat<cadf, 3, 3>;
 }
 
 #endif // CAD_MATH_HEADER_SRC_INCLUDE_CAD_MATH_MAT3_HXX

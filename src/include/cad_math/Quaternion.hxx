@@ -130,7 +130,7 @@ public:
     friend constexpr bool operator==(const Quaternion& lhs, const Quaternion& rhs) noexcept {
         for (int i = 0; i < 4; ++i) {
             auto diff = std::abs(lhs[i] - rhs[i]);
-            if (diff > gc_eps) {
+            if (diff > precision::epsT<T>) {
                 return false;
             }
         }
@@ -153,7 +153,9 @@ public:
     }
 
     constexpr Quaternion inverse() {
-        return conjugate() / lengthSquared();
+        const auto conj = conjugate();
+        const auto lenSq = lengthSquared();
+        return conj / lenSq;
     }
 
     constexpr Quaternion& operator+=(const Quaternion& rhs) {
@@ -277,8 +279,8 @@ public:
     /// @pre Length must not be zero or near-zero
     void normalize() noexcept {
         const auto lengthSq = lengthSquared();
-        assert(lengthSq > gc_eps10 && "normalize() called on a zero or near-zero vector");
-        if (std::abs(lengthSq - static_cast<T>(1)) < gc_eps) {
+        assert(lengthSq > precision::eps10T<T> && "normalize() called on a zero or near-zero vector");
+        if (std::abs(lengthSq - static_cast<T>(1)) < precision::epsT<T>) {
             return;
         }
 
@@ -297,7 +299,7 @@ public:
     /// @brief Returns a normalized copy, or `fallback` if the vector length is <= eps
     [[nodiscard]] Quaternion safeNormalized(const Quaternion& fallback) const noexcept {
         const auto lengthSq = lengthSquared();
-        if (lengthSq < gc_eps * gc_eps) {
+        if (lengthSq < precision::epsSqT<T>) {
             return fallback;
         }
         return static_cast<const Quaternion&>(*this) / std::sqrt(lengthSq);
@@ -391,7 +393,7 @@ public:
         const auto& y = m.row(1);
         const auto& z = m.row(2);
         if (const T trace = x.x + y.y + z.z;
-            trace > T{gc_feps}) {
+            trace > precision::epsT<T>) {
             const T r = std::sqrt(trace + 1);
             const T s = T{0.5} / r;
             return Quaternion{
@@ -452,7 +454,6 @@ public:
     }
 };
 
-using Quat = Quaternion<cadf>;
 }
 
 #endif // CAD_MATH_HEADER_SRC_INCLUDE_CAD_MATH_QUATERNION_HXX

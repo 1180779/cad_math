@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.1)
+cmake_minimum_required(VERSION 4.4)
 project(cad_math LANGUAGES CXX)
 
 add_library(cad_math INTERFACE)
@@ -9,7 +9,6 @@ target_include_directories(cad_math INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/include>
         $<INSTALL_INTERFACE:include>
 )
-
 
 file(GLOB_RECURSE CAD_MATH_HEADERS CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/include/cad_math/*.hpp"

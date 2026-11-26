@@ -10,7 +10,7 @@
 #include <cmath>
 #include <optional>
 
-#include "Common.hxx"
+#include "Precision.hxx"
 
 namespace cadm {
 template <typename T, std::size_t C, typename RowType, typename Derived>
@@ -355,7 +355,7 @@ struct MatBase {
         for (std::size_t i = 0; i < R; ++i) {
             std::size_t pivot = temp.findPivotGepp(i);
 
-            if (std::abs(temp(pivot, i)) < gc_eps) {
+            if (std::abs(temp(pivot, i)) < precision::epsT<T>) {
                 return std::nullopt;
             }
 
@@ -399,7 +399,7 @@ struct MatBase {
             std::size_t pivot = temp.findPivotGepp(i);
 
             // check if the matrix is singular
-            if (std::abs(temp(pivot, i)) < gc_eps) {
+            if (std::abs(temp(pivot, i)) < precision::epsT<T>) {
                 return std::nullopt;
             }
 

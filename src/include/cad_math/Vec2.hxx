@@ -10,7 +10,7 @@
 #include <span>
 
 #include "VecBase.hxx"
-#include "Common.hxx"
+#include "Precision.hxx"
 
 namespace cadm {
 template <typename T>
@@ -75,8 +75,6 @@ struct Vec<T, 2> : VecBase<T, 2, Vec<T, 2>> {
     };
 };
 
-using Vec2 = Vec<cadf, 2>;
-using Vec2I = Vec<int, 2>;
 }
 
 #endif // CAD_MATH_HEADER_SRC_INCLUDE_CAD_MATH_VEC2_HXX

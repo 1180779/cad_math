@@ -9,7 +9,7 @@
 #include <cassert>
 #include <cmath>
 
-#include "Common.hxx"
+#include "Precision.hxx"
 
 namespace cadm {
 template <typename T, std::size_t N>
@@ -80,7 +80,7 @@ struct VecBase {
     friend constexpr bool operator==(const Derived& lhs, const Derived& rhs) noexcept {
         for (int i = 0; i < N; ++i) {
             auto diff = std::abs(lhs[i] - rhs[i]);
-            if (diff > gc_eps) {
+            if (diff > precision::epsT<T>) {
                 return false;
             }
         }
@@ -214,8 +214,8 @@ struct VecBase {
     /// @pre Length must not be zero or near-zero
     void normalize() noexcept {
         const auto lengthSq = lengthSquared();
-        assert(lengthSq > gc_eps * gc_eps && "normalize() called on a zero or near-zero vector");
-        if (std::abs(lengthSq - static_cast<T>(1)) < gc_eps) {
+        assert(lengthSq > precision::epsSqT<T> && "normalize() called on a zero or near-zero vector");
+        if (std::abs(lengthSq - static_cast<T>(1)) < precision::epsT<T>) {
             return;
         }
 
@@ -234,7 +234,7 @@ struct VecBase {
     /// @brief Returns a normalized copy, or `fallback` if the vector length is <= eps
     [[nodiscard]] Derived safeNormalized(const Derived& fallback) const noexcept {
         const auto lengthSq = lengthSquared();
-        if (lengthSq < gc_eps * gc_eps) {
+        if (lengthSq < precision::epsSqT<T>) {
             return fallback;
         }
         return static_cast<const Derived&>(*this) / std::sqrt(lengthSq);
