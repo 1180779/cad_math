@@ -61,6 +61,10 @@ struct Vec<T, 2> : VecBase<T, 2, Vec<T, 2>> {
         return {T{0}, T{1}};
     }
 
+    [[nodiscard]] constexpr T cross(const Vec& other) const {
+        return x * other.y - y * other.x;
+    }
+
     [[nodiscard]] constexpr std::span<T, 2> flatView() const {
         return data;
     }
