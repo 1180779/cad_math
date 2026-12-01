@@ -8,6 +8,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <type_traits>
 
 #include "Precision.hxx"
 
@@ -79,8 +80,11 @@ struct VecBase {
 
     friend constexpr bool operator==(const Derived& lhs, const Derived& rhs) noexcept {
         for (int i = 0; i < N; ++i) {
-            auto diff = std::abs(lhs[i] - rhs[i]);
-            if (diff > precision::epsT<T>) {
+            if constexpr (std::is_integral_v<T>) {
+                if (lhs[i] != rhs[i]) {
+                    return false;
+                }
+            } else if (std::abs(lhs[i] - rhs[i]) > precision::epsT<T>) {
                 return false;
             }
         }
