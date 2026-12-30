@@ -138,6 +138,14 @@ struct VecBase {
         return static_cast<Derived&>(*this);
     }
 
+    friend constexpr Derived operator/(T lhs, const Derived& rhs) {
+        Derived res{};
+        for (int i = 0; i < N; ++i) {
+            res[i] = lhs / rhs[i];
+        }
+        return res;
+    }
+
     friend constexpr Derived operator/(Derived lhs, const Derived& rhs) {
         lhs /= rhs;
         return lhs;
