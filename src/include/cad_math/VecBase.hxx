@@ -80,12 +80,14 @@ struct VecBase {
 
     friend constexpr bool operator==(const Derived& lhs, const Derived& rhs) noexcept {
         for (int i = 0; i < N; ++i) {
-            if constexpr (std::is_integral_v<T>) {
+            if constexpr (std::is_floating_point_v<T>) {
+                if (std::abs(lhs[i] - rhs[i]) > precision::epsT<T>) {
+                    return false;
+                }
+            } else {
                 if (lhs[i] != rhs[i]) {
                     return false;
                 }
-            } else if (std::abs(lhs[i] - rhs[i]) > precision::epsT<T>) {
-                return false;
             }
         }
         return true;
