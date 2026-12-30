@@ -390,7 +390,6 @@ struct MatBase {
         return solveGepp(b);
     }
 
-    [[deprecated("inverse is not needed for this project")]]
     [[nodiscard]] constexpr std::optional<Derived> inversedSafe() const requires (R == C) {
         Derived temp = *static_cast<const Derived*>(this);
         Derived inv = Derived::identity();
@@ -428,9 +427,7 @@ struct MatBase {
         return inv;
     }
 
-    [[deprecated("inverse is not needed for this project")]]
     [[nodiscard]] constexpr Derived inversed() const requires (R == C) {
-        // ReSharper disable once CppDeprecatedEntity
         if (const auto safeInverse = inversedSafe()) {
             return safeInverse.value();
         }
