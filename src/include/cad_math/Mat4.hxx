@@ -44,7 +44,7 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         const T w1,
         const T w2,
         const T w3
-        ) {
+    ) {
         columns[0] = Vec<T, 4>(x0, x1, x2, x3);
         columns[1] = Vec<T, 4>(y0, y1, y2, y3);
         columns[2] = Vec<T, 4>(z0, z1, z2, z3);
@@ -56,6 +56,20 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         columns[1] = c1;
         columns[2] = c2;
         columns[3] = c3;
+    }
+
+    constexpr Mat(const Vec<T, 3>& position, const Mat<T, 3, 3> rotation) {
+        const auto c0 = rotation.col(0);
+        const auto c1 = rotation.col(1);
+        const auto c2 = rotation.col(2);
+        columns[0] = {c0, T{0.0}};
+        columns[1] = {c1, T{0.0}};
+        columns[2] = {c2, T{0.0}};
+        columns[3] = {position, T{1.0}};
+    }
+
+    constexpr static Mat fromFrame(const Vec<T, 3>& position, const Mat<T, 3, 3> rotation) {
+        return Mat{position, rotation};
     }
 
     constexpr static Mat identity() {
@@ -91,7 +105,7 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         const T top,
         const T near,
         const T far
-        ) {
+    ) {
         return {
             Vec<T, 4>(static_cast<T>(T{2} / (right - left)), T{0}, T{0}, T{0}),
             Vec<T, 4>(T{0}, static_cast<T>(T{2} / (top - bottom)), T{0}, T{0}),
@@ -101,7 +115,7 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
                 -(top + bottom) / (top - bottom),
                 -(far + near) / (far - near),
                 T{1}
-                )
+            )
         };
     }
 
@@ -129,7 +143,7 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
         const T top,
         const T near,
         const T far
-        ) {
+    ) {
         return {
             Vec<T, 4>(T{2} * near / (right - left), T{0}, T{0}, T{0}),
             Vec<T, 4>(T{0}, T{2} * near / (top - bottom), T{0}, T{0}),
@@ -138,7 +152,7 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
                 (top + bottom) / (top - bottom),
                 -(far + near) / (far - near),
                 T{-1}
-                ),
+            ),
             Vec<T, 4>(T{0}, T{0}, T{-2} * far * near / (far - near), T{0}),
         };
     }
@@ -186,6 +200,10 @@ struct Mat<T, 4, 4> : MatBase<T, 4, 4, Vec<T, 4>, Vec<T, 4>, Mat, Mat<T, 4, 4>> 
 
     constexpr static Mat scale(const T sx, const T sy, const T sz) {
         return diag(sx, sy, sz, 1.0);
+    }
+
+    constexpr static Mat scale(const T sxyz) {
+        return diag(sxyz, sxyz, sxyz, 1.0);
     }
 
     constexpr static Mat diag(const T d0, const T d1, const T d2, const T d3) {
