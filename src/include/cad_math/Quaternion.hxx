@@ -10,6 +10,7 @@
 #include <cmath>
 #include <span>
 #include <numbers>
+#include <stdexcept>
 
 #include "Mat3.hxx"
 #include "VecBase.hxx"
@@ -274,14 +275,21 @@ public:
 
     // ===== common methods =====
 
+    void safeNormalize(const Quaternion& fallback = {}) noexcept {
+        const auto lengthSq = lengthSquared();
+        if (lengthSq < precision::epsSqT<T>) {
+            *this = fallback;
+        }
+        *this / std::sqrt(lengthSq);
+    }
+
     /// @brief Normalizes in-place
     ///
     /// @pre Length must not be zero or near-zero
-    void normalize() noexcept {
+    void normalize() {
         const auto lengthSq = lengthSquared();
-        assert(lengthSq > precision::eps10T<T> && "normalize() called on a zero or near-zero vector");
-        if (std::abs(lengthSq - static_cast<T>(1)) < precision::epsT<T>) {
-            return;
+        if (std::abs(lengthSq) < precision::eps10T<T>) {
+            throw std::runtime_error("normalize() called on a zero or near-zero vector");
         }
 
         *this /= std::sqrt(lengthSq);
@@ -290,14 +298,14 @@ public:
     /// @brief Returns a normalized copy.
     ///
     /// @pre Length must not be zero or near-zero
-    [[nodiscard]] Quaternion normalized() const noexcept {
+    [[nodiscard]] Quaternion normalized() const {
         Quaternion res = static_cast<const Quaternion&>(*this);
         res.normalize();
         return res;
     }
 
-    /// @brief Returns a normalized copy, or `fallback` if the vector length is <= eps
-    [[nodiscard]] Quaternion safeNormalized(const Quaternion& fallback) const noexcept {
+    /// @brief Returns a normalized copy, or `fallback` if quaternion is zero or near-zero
+    [[nodiscard]] Quaternion safeNormalized(const Quaternion& fallback = {}) const noexcept {
         const auto lengthSq = lengthSquared();
         if (lengthSq < precision::epsSqT<T>) {
             return fallback;
@@ -433,6 +441,23 @@ public:
         }.normalized();
     }
 
+    constexpr static Quaternion safeLerp(Quaternion q0, Quaternion q1, const T t,
+                                     const Quaternion& q0fallback = {}, const Quaternion& q1fallback = {}) {
+        q0.safeNormalize(q0fallback);
+        q1.safeNormalize(q1fallback);
+        if (q0.asVec().dot(q1.asVec()) < 0.0) {
+            q1 = -q1;
+        }
+        return (q0 * (1.0 - t) + q1 * t).safeNormalized(q0);
+    }
+
+    constexpr static Quaternion lerp(const Quaternion& q0, Quaternion q1, const T t) {
+        if (q0.asVec().dot(q1.asVec()) < 0.0) {
+            q1 = -q1;
+        }
+        return (q0 * (1.0 - t) + q1 * t).safeNormalized(q0);
+    }
+
     /// @brief Spherical linear interpolation between unit quaternions along the
     /// shorter arc; @p t in [0, 1]
     static Quaternion slerp(const Quaternion& p0, Quaternion p1, const T t) {
@@ -451,6 +476,11 @@ public:
         const T theta = std::acos(std::clamp(dot, T{-1}, T{1}));
         const T s = std::sin(theta);
         return (p0 * (std::sin((1 - t) * theta) / s) + p1 * (std::sin(t * theta) / s)).normalized();
+    }
+
+    static Quaternion safeSlerp(const Quaternion& p0, const Quaternion& p1, const T t,
+                                const Quaternion& p0fallback = {}, const Quaternion& p1fallback = {}) {
+        return slerp(p0.safeNormalized(p0fallback), p1.safeNormalized(p1fallback), t);
     }
 };
 
